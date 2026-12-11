@@ -60,7 +60,7 @@ h1{font-weight:900;text-transform:uppercase;font-size:clamp(3rem,9.5vw,6.2rem);l
 .fsx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(27,29,32,.8);color:var(--g);font-size:18px;cursor:pointer}
 .clip.tap{animation:tapf .45s ease-out}
 @keyframes tapf{from{box-shadow:0 0 0 0 var(--g)}to{box-shadow:0 0 0 12px transparent}}
-.lanes2 .track{flex:none;width:clamp(140px,calc(50% - 8px),340px)}
+.lanes2 .track{flex:none;width:clamp(110px,calc(33.333% - 11px),340px)}
 @keyframes scrollY{to{transform:translateY(-50%)}}
 .clip{position:relative;aspect-ratio:9/16;width:100%;margin:0 0 16px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:rgba(27,29,32,.6);display:flex;align-items:flex-end;padding:10px 12px;font:900 .9rem "Archivo",sans-serif;font-stretch:80%;letter-spacing:-.01em;color:var(--g)}
 .clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -163,7 +163,7 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
 <div class="reel" id="reel" aria-label="Showreel"><div class="rph"><span>Your reel plays here</span></div><button class="snd" id="snd" type="button" aria-label="Mute or unmute"></button></div>
 </header>
 
-<section id="ads"><div class="frame" aria-label="Ads showreel"><div class="view"><div class="lanes2"><div class="track" id="track"></div><div class="track" id="track2"></div></div></div></div></section>
+<section id="ads"><div class="frame" aria-label="Ads showreel"><div class="view"><div class="lanes2"><div class="track" id="track"></div><div class="track" id="track2"></div><div class="track" id="track3"></div></div></div></div></section>
 
 <section id="videos">
 <h2>My work</h2>
@@ -327,7 +327,7 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
     var list=state.hero.slice();while(list.length<4)list.push({title:ADS[list.length]});
     var half=Math.floor(list.length/2);
     lane(document.getElementById('track'),list);
-    lane(document.getElementById('track2'),list.slice(half).concat(list.slice(0,half)));
+    lane(document.getElementById('track2'),list.slice(half).concat(list.slice(0,half)));\n    var third=Math.ceil(list.length/3);\n    lane(document.getElementById('track3'),list.slice(third*2).concat(list.slice(0,third*2)));
     if(window.IntersectionObserver){
       var io=new IntersectionObserver(function(es){es.forEach(function(en){ratios.set(en.target,en.intersectionRatio)});arbitrate()},{threshold:[0,.05,.3,.6]});
       document.querySelectorAll('.clip video').forEach(function(v){io.observe(v)});
@@ -365,16 +365,16 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
   initReel();
 
   /* sliding frame: auto-scroll, finger drag, tap restarts a video */
-  var fr=document.querySelector('.frame'),lanes=[document.getElementById('track'),document.getElementById('track2')];
-  var lp=[0,0],vel=0,dr=false,ly=0,lt=0,sy0=0,sx0=0,t0=0,mvd=0;
+  var fr=document.querySelector('.frame'),lanes=[document.getElementById('track'),document.getElementById('track2'),document.getElementById('track3')];
+  var lp=[0,0,0],vel=0,dr=false,ly=0,lt=0,sy0=0,sx0=0,t0=0,mvd=0;
   var calm2=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var HL=[0,0],lastPx=[null,null],dpr=window.devicePixelRatio||1;
+  var HL=[0,0,0],lastPx=[null,null,null],dpr=window.devicePixelRatio||1;
   function measure(){lanes.forEach(function(t,i){HL[i]=t.scrollHeight/2})}
   function apply(){lanes.forEach(function(t,i){var H=HL[i]||(HL[i]=t.scrollHeight/2);if(H>0){lp[i]=((lp[i]%H)+H)%H;var px=-Math.round(lp[i]*dpr)/dpr;if(px!==lastPx[i]){lastPx[i]=px;t.style.transform='translate3d(0,'+px.toFixed(2)+'px,0)'}}})}
   measure();window.addEventListener('resize',measure);window.addEventListener('load',measure);
   function spd(){var c=lanes[0].firstElementChild;return c?(c.offsetHeight+16)/7:0}
   fr.addEventListener('pointerdown',function(e){dr=true;try{fr.setPointerCapture(e.pointerId)}catch(_){}ly=e.clientY;lt=performance.now();t0=lt;sy0=e.clientY;sx0=e.clientX;mvd=0;vel=0;fr.style.cursor='grabbing'});
-  fr.addEventListener('pointermove',function(e){if(!dr)return;var now=performance.now(),dy=ly-e.clientY,dt=Math.max(.001,(now-lt)/1000);lp[0]+=dy;lp[1]+=dy;vel=.6*vel+.4*(dy/dt);ly=e.clientY;lt=now;mvd=Math.max(mvd,Math.abs(e.clientY-sy0),Math.abs(e.clientX-sx0));apply()});
+  fr.addEventListener('pointermove',function(e){if(!dr)return;var now=performance.now(),dy=ly-e.clientY,dt=Math.max(.001,(now-lt)/1000);lp.forEach(function(_,i){lp[i]+=dy});vel=.6*vel+.4*(dy/dt);ly=e.clientY;lt=now;mvd=Math.max(mvd,Math.abs(e.clientY-sy0),Math.abs(e.clientX-sx0));apply()});
   function up(e){
     if(!dr)return;dr=false;fr.style.cursor='';
     if(e.type==='pointerup'&&mvd<10&&performance.now()-t0<800){
@@ -388,7 +388,7 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
   function loop(t){
     if(!frameVisible||document.hidden){frameRaf=0;lastT=0;return}
     var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;
-    if(!dr){var v=(calm2||holdScroll?0:spd())+vel;lp[0]+=v*dt;lp[1]+=v*dt;vel*=Math.pow(.04,dt);if(Math.abs(vel)<1)vel=0}
+    if(!dr){var v=(calm2||holdScroll?0:spd())+vel;lp.forEach(function(_,i){lp[i]+=v*dt});vel*=Math.pow(.04,dt);if(Math.abs(vel)<1)vel=0}
     apply();frameRaf=requestAnimationFrame(loop);
   }
   function startFrameLoop(){if(frameVisible&&!document.hidden&&!frameRaf){lastT=0;frameRaf=requestAnimationFrame(loop)}}
