@@ -551,4 +551,147 @@ document.addEventListener('play',function(e){
   setTimeout(function(){delete v.dataset.opening},600);
 },true);
 </script>
+
+<script id="wistia-fullscreen-player-fix">
+/* Open the original Wistia media in a responsive full-screen Wistia player. */
+(function () {
+  if (window.__wistiaFullscreenFixInstalled) return;
+  window.__wistiaFullscreenFixInstalled = true;
+
+  var activeOverlay = null;
+  var moduleLoads = {};
+
+  function loadModule(mediaId) {
+    if (moduleLoads[mediaId]) return;
+    var script = document.createElement('script');
+    script.type = 'module';
+    script.async = true;
+    script.src = 'https://fast.wistia.com/embed/' + encodeURIComponent(mediaId) + '.js';
+    document.head.appendChild(script);
+    moduleLoads[mediaId] = script;
+  }
+
+  function closePlayer() {
+    if (!activeOverlay) return;
+    var overlay = activeOverlay;
+    activeOverlay = null;
+    var player = overlay.querySelector('wistia-player');
+    if (player && typeof player.pause === 'function') {
+      try { player.pause(); } catch (_) {}
+    }
+    overlay.remove();
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+    document.removeEventListener('keydown', onKeyDown);
+    if (document.fullscreenElement && document.exitFullscreen) {
+      try {
+        var result = document.exitFullscreen();
+        if (result && result.catch) result.catch(function () {});
+      } catch (_) {}
+    }
+  }
+
+  function onKeyDown(event) {
+    if (event.key === 'Escape') closePlayer();
+  }
+
+  function openPlayer(mediaId, aspect) {
+    if (!mediaId) return;
+    closePlayer();
+
+    var overlay = document.createElement('div');
+    overlay.id = 'wistia-fullscreen-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', 'Video player');
+
+    var player = document.createElement('wistia-player');
+    player.setAttribute('media-id', mediaId);
+    player.setAttribute('aspect', aspect || '0.5625');
+    player.setAttribute('controls', '');
+    player.setAttribute('playsinline', '');
+    player.setAttribute('preload', 'auto');
+
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'wistia-fullscreen-close';
+    close.setAttribute('aria-label', 'Close video');
+    close.textContent = '\u2715';
+    close.addEventListener('click', closePlayer);
+
+    overlay.appendChild(player);
+    overlay.appendChild(close);
+    document.body.appendChild(overlay);
+    activeOverlay = overlay;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKeyDown);
+
+    loadModule(mediaId);
+
+    /* CSS fullscreen works everywhere; native fullscreen is used where supported. */
+    var request = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
+    if (request) {
+      try {
+        var result = request.call(overlay);
+        if (result && result.catch) result.catch(function () {});
+      } catch (_) {}
+    }
+
+    /* Start playback after the Wistia custom element has been upgraded. */
+    var attempts = 0;
+    (function start() {
+      if (!activeOverlay || activeOverlay !== overlay) return;
+      if (typeof player.play === 'function') {
+        try {
+          var result = player.play();
+          if (result && result.catch) result.catch(function () {});
+        } catch (_) {}
+      } else if (attempts++ < 40) {
+        window.setTimeout(start, 150);
+      }
+    })();
+  }
+
+  var style = document.createElement('style');
+  style.textContent =
+    '#wistia-fullscreen-overlay{position:fixed!important;inset:0!important;z-index:2147483000!important;'
+    + 'width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;'
+    + 'margin:0!important;padding:0!important;background:#000!important;display:flex!important;'
+    + 'align-items:center!important;justify-content:center!important;overflow:hidden!important;}'
+    + '#wistia-fullscreen-overlay wistia-player{display:block!important;width:100%!important;height:100%!important;'
+    + 'max-width:100%!important;max-height:100%!important;--wistia-player-width:100vw;--wistia-player-height:100vh;}'
+    + '#wistia-fullscreen-overlay .wistia-fullscreen-close{position:absolute!important;'
+    + 'top:calc(12px + env(safe-area-inset-top,0px))!important;right:12px!important;z-index:2147483001!important;'
+    + 'width:44px!important;height:44px!important;border:1px solid rgba(242,217,78,.8)!important;'
+    + 'border-radius:50%!important;background:rgba(0,0,0,.72)!important;color:#F2D94E!important;'
+    + 'font-size:21px!important;line-height:1!important;cursor:pointer!important;}'
+    + '@media(orientation:landscape){#wistia-fullscreen-overlay wistia-player{width:100vw!important;height:100vh!important;}}';
+  document.head.appendChild(style);
+
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var source = target.closest('.tile .box .wistia-lazy, .tile .box wistia-player, .clip .wistia-lazy, .clip wistia-player');
+    if (!source) return;
+
+    var original = source.matches('wistia-player') ? source : source.querySelector('wistia-player');
+    var holder = source.closest('.wistia-lazy') || source;
+    var mediaId = (original && original.getAttribute('media-id')) || holder.dataset.wistiaId;
+    if (!mediaId) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    var aspect = (original && original.getAttribute('aspect')) || holder.dataset.aspect || '0.5625';
+    openPlayer(mediaId, aspect);
+  }, true);
+
+  document.addEventListener('fullscreenchange', function () {
+    if (!document.fullscreenElement && activeOverlay) {
+      /* Keep the CSS full-screen player open if the browser exits native fullscreen. */
+    }
+  });
+})();
+</script>
+
 </body></html>
