@@ -60,7 +60,7 @@ h1{font-weight:900;text-transform:uppercase;font-size:clamp(3rem,9.5vw,6.2rem);l
 .fsx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(27,29,32,.8);color:var(--g);font-size:18px;cursor:pointer}
 .clip.tap{animation:tapf .45s ease-out}
 @keyframes tapf{from{box-shadow:0 0 0 0 var(--g)}to{box-shadow:0 0 0 12px transparent}}
-.lanes2 .track{flex:none;width:clamp(140px,calc(50% - 8px),340px)}
+.lanes2 .track{flex:none;width:clamp(110px,calc(33.333% - 11px),340px)}
 @keyframes scrollY{to{transform:translateY(-50%)}}
 .clip{position:relative;aspect-ratio:9/16;width:100%;margin:0 0 16px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:rgba(27,29,32,.6);display:flex;align-items:flex-end;padding:10px 12px;font:900 .9rem "Archivo",sans-serif;font-stretch:80%;letter-spacing:-.01em;color:var(--g)}
 .clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -135,6 +135,9 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
   .wrap{width:100%;max-width:none;margin:0;padding-left:clamp(24px,4vw,72px);padding-right:clamp(24px,4vw,72px)}
   .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,72px)}
   .frame{height:clamp(460px,68vh,820px)}
+  /* Keep the top sliding showreel split into exactly three equal visible columns on PC. */
+  .lanes2{width:100%;height:100%;display:flex;gap:16px;justify-content:center}
+  .lanes2 .track{flex:0 0 calc((100% - 32px)/3);width:calc((100% - 32px)/3);max-width:none;min-width:0}
   .work{--wh:clamp(520px,76vh,860px)}
   .work .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .wview{padding:0 4px!important}
@@ -149,6 +152,34 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
   .work .wview .grid{grid-template-columns:1fr!important}
 }
 </style>
+
+<style id="portfolio-layout-refresh">
+/* A visible, swipeable category row instead of a hidden dropdown. */
+.category-strip{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 24px;padding:4px 2px 12px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;scrollbar-color:var(--g) rgba(255,255,255,.12);overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.category-chip{flex:0 0 auto;border:1px solid rgba(242,217,78,.42);border-radius:999px;background:rgba(27,29,32,.72);color:var(--mute);padding:10px 17px;font:600 .88rem "Inter",sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.category-chip:hover,.category-chip.active{background:var(--g);border-color:var(--g);color:#1B1D20}
+.category-chip:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+.bar2{display:none}
+@media(min-width:821px){
+  .frame{height:clamp(560px,78vh,900px)}
+  .lanes2{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px!important;justify-content:stretch!important;align-items:start;width:100%;height:100%}
+  .lanes2 .track{width:100%!important;max-width:none!important;min-width:0;flex:none}
+  .clip{aspect-ratio:4/5;margin-bottom:18px}
+  .work .wview .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:28px 22px!important}
+}
+@media(min-width:600px) and (max-width:820px){
+  .lanes2{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important}
+  .lanes2 .track{width:100%!important;min-width:0;flex:none}
+  .clip{aspect-ratio:4/5}
+  .work .wview .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:599px){
+  .category-strip{gap:8px;margin-bottom:18px}
+  .category-chip{padding:9px 14px;font-size:.82rem}
+  .lanes2 .track{width:clamp(100px,33.333%,340px)}
+}
+</style>
+
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i></div>
@@ -163,22 +194,21 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
 <div class="reel" id="reel" aria-label="Showreel"><div class="rph"><span>Your reel plays here</span></div><button class="snd" id="snd" type="button" aria-label="Mute or unmute"></button></div>
 </header>
 
-<section id="ads"><div class="frame" aria-label="Ads showreel"><div class="view"><div class="lanes2"><div class="track" id="track"></div><div class="track" id="track2"></div></div></div></div></section>
+<section id="ads"><div class="frame" aria-label="Ads showreel"><div class="view"><div class="lanes2"><div class="track" id="track"></div><div class="track" id="track2"></div><div class="track" id="track3"></div></div></div></div></section>
 
 <section id="videos">
 <h2>My work</h2>
 <p class="sub">A selection of videos I have edited.</p>
-<div class="bar2"><button class="burger" id="burger" type="button" aria-label="Choose a category" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="catlabel">All work</span>
-<div class="menu" id="menu" hidden>
-<button type="button" data-c="all" data-l="All work" aria-current="true">All work</button>
-<button type="button" data-c="motion" data-l="Motion graphics">1. Motion graphics</button>
-<button type="button" data-c="estate" data-l="Real estate reels">2. Real estate reels</button>
-<button type="button" data-c="ai" data-l="AI videos">3. AI videos</button>
-<button type="button" data-c="social" data-l="Social media">4. Social media</button>
-<button type="button" data-c="gaming" data-l="Gaming edits">5. Gaming edits</button>
-<button type="button" data-c="events" data-l="Events edit">6. Events edit</button>
-<button type="button" data-c="funny" data-l="Funny reels">7. Funny reels</button>
-</div></div>
+<div class="category-strip" id="categoryStrip" aria-label="Work categories">
+<button type="button" class="category-chip active" data-c="all" data-l="All work" aria-current="true">All work</button>
+<button type="button" class="category-chip" data-c="motion" data-l="Motion graphics">Motion graphics</button>
+<button type="button" class="category-chip" data-c="estate" data-l="Real estate reels">Real estate reels</button>
+<button type="button" class="category-chip" data-c="ai" data-l="AI videos">AI videos</button>
+<button type="button" class="category-chip" data-c="social" data-l="Social media">Social media</button>
+<button type="button" class="category-chip" data-c="gaming" data-l="Gaming edits">Gaming edits</button>
+<button type="button" class="category-chip" data-c="events" data-l="Events edit">Events edit</button>
+<button type="button" class="category-chip" data-c="funny" data-l="Funny reels">Funny reels</button>
+</div>
 <div class="work"><div class="wview" id="wview"><div class="grid" id="grid"></div></div><div class="slider" id="slider"><div class="rail"></div><button class="tool" type="button" aria-label="Cut tool"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></button><button class="tool" type="button" aria-label="Eraser tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button><button class="tool" type="button" aria-label="Masking tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg></button><button class="tool" type="button" aria-label="Type tool"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg></button><button class="tool" type="button" aria-label="Hand tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button><div class="knob" id="knob"></div></div></div>
 </section>
 
@@ -328,6 +358,8 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
     var half=Math.floor(list.length/2);
     lane(document.getElementById('track'),list);
     lane(document.getElementById('track2'),list.slice(half).concat(list.slice(0,half)));
+    var third=Math.ceil(list.length/3);
+    lane(document.getElementById('track3'),list.slice(third*2).concat(list.slice(0,third*2)));
     if(window.IntersectionObserver){
       var io=new IntersectionObserver(function(es){es.forEach(function(en){ratios.set(en.target,en.intersectionRatio)});arbitrate()},{threshold:[0,.05,.3,.6]});
       document.querySelectorAll('.clip video').forEach(function(v){io.observe(v)});
@@ -365,16 +397,16 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
   initReel();
 
   /* sliding frame: auto-scroll, finger drag, tap restarts a video */
-  var fr=document.querySelector('.frame'),lanes=[document.getElementById('track'),document.getElementById('track2')];
-  var lp=[0,0],vel=0,dr=false,ly=0,lt=0,sy0=0,sx0=0,t0=0,mvd=0;
+  var fr=document.querySelector('.frame'),lanes=[document.getElementById('track'),document.getElementById('track2'),document.getElementById('track3')];
+  var lp=[0,0,0],vel=0,dr=false,ly=0,lt=0,sy0=0,sx0=0,t0=0,mvd=0;
   var calm2=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var HL=[0,0],lastPx=[null,null],dpr=window.devicePixelRatio||1;
+  var HL=[0,0,0],lastPx=[null,null,null],dpr=window.devicePixelRatio||1;
   function measure(){lanes.forEach(function(t,i){HL[i]=t.scrollHeight/2})}
   function apply(){lanes.forEach(function(t,i){var H=HL[i]||(HL[i]=t.scrollHeight/2);if(H>0){lp[i]=((lp[i]%H)+H)%H;var px=-Math.round(lp[i]*dpr)/dpr;if(px!==lastPx[i]){lastPx[i]=px;t.style.transform='translate3d(0,'+px.toFixed(2)+'px,0)'}}})}
   measure();window.addEventListener('resize',measure);window.addEventListener('load',measure);
   function spd(){var c=lanes[0].firstElementChild;return c?(c.offsetHeight+16)/7:0}
   fr.addEventListener('pointerdown',function(e){dr=true;try{fr.setPointerCapture(e.pointerId)}catch(_){}ly=e.clientY;lt=performance.now();t0=lt;sy0=e.clientY;sx0=e.clientX;mvd=0;vel=0;fr.style.cursor='grabbing'});
-  fr.addEventListener('pointermove',function(e){if(!dr)return;var now=performance.now(),dy=ly-e.clientY,dt=Math.max(.001,(now-lt)/1000);lp[0]+=dy;lp[1]+=dy;vel=.6*vel+.4*(dy/dt);ly=e.clientY;lt=now;mvd=Math.max(mvd,Math.abs(e.clientY-sy0),Math.abs(e.clientX-sx0));apply()});
+  fr.addEventListener('pointermove',function(e){if(!dr)return;var now=performance.now(),dy=ly-e.clientY,dt=Math.max(.001,(now-lt)/1000);lp.forEach(function(_,i){lp[i]+=dy});vel=.6*vel+.4*(dy/dt);ly=e.clientY;lt=now;mvd=Math.max(mvd,Math.abs(e.clientY-sy0),Math.abs(e.clientX-sx0));apply()});
   function up(e){
     if(!dr)return;dr=false;fr.style.cursor='';
     if(e.type==='pointerup'&&mvd<10&&performance.now()-t0<800){
@@ -388,7 +420,7 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
   function loop(t){
     if(!frameVisible||document.hidden){frameRaf=0;lastT=0;return}
     var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;
-    if(!dr){var v=(calm2||holdScroll?0:spd())+vel;lp[0]+=v*dt;lp[1]+=v*dt;vel*=Math.pow(.04,dt);if(Math.abs(vel)<1)vel=0}
+    if(!dr){var v=(calm2||holdScroll?0:spd())+vel;lp.forEach(function(_,i){lp[i]+=v*dt});vel*=Math.pow(.04,dt);if(Math.abs(vel)<1)vel=0}
     apply();frameRaf=requestAnimationFrame(loop);
   }
   function startFrameLoop(){if(frameVisible&&!document.hidden&&!frameRaf){lastT=0;frameRaf=requestAnimationFrame(loop)}}
@@ -406,17 +438,19 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
     });
   });
 
-  /* category menu above the work frames */
-  var burger=document.getElementById('burger'),menu=document.getElementById('menu'),lbl=document.getElementById('catlabel');
-  function openMenu(o){menu.hidden=!o;burger.setAttribute('aria-expanded',o?'true':'false')}
-  burger.addEventListener('click',function(e){e.stopPropagation();openMenu(menu.hidden)});
-  menu.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('button');if(!b)return;
-    curCat=b.dataset.c;lbl.textContent=b.dataset.l;
-    Array.prototype.forEach.call(menu.querySelectorAll('button'),function(x){x.setAttribute('aria-current',x===b?'true':'false')});
-    openMenu(false);renderWork();pos=0;layout();
+  /* Visible horizontal category navigation; swipe or scroll sideways for more. */
+  var categoryStrip=document.getElementById('categoryStrip');
+  categoryStrip.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.category-chip');if(!b)return;
+    curCat=b.dataset.c;
+    Array.prototype.forEach.call(categoryStrip.querySelectorAll('.category-chip'),function(x){
+      var on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-current',on?'true':'false');
+    });
+    renderWork();pos=0;layout();
   });
-  document.addEventListener('click',function(e){if(!menu.hidden&&!menu.contains(e.target)&&e.target!==burger)openMenu(false)});
+  categoryStrip.addEventListener('wheel',function(e){
+    if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){categoryStrip.scrollLeft+=e.deltaY;e.preventDefault()}
+  },{passive:false});
 
   /* sound: only one video unmuted at a time; the first video is unmuted by default */
   (function(){
