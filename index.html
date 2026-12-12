@@ -4,6 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Dhanush — Video Editor</title>
+<link rel="preconnect" href="https://fast.wistia.com" crossorigin>
+<link rel="dns-prefetch" href="//fast.wistia.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,800..900&amp;family=Inter:wght@300;400;600&amp;display=swap" rel="stylesheet">
@@ -186,6 +188,17 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
 }
 </style>
 
+
+<style id="cross-device-performance">
+/* Isolate repeated cards to reduce unrelated layout/paint work on long pages. */
+#videos .tile { contain: layout style; }
+#videos .tile .box { isolation: isolate; }
+#ads .view { overscroll-behavior-y: contain; }
+@media (max-width: 599px) {
+  #videos .tile .box, #ads .clip { -webkit-tap-highlight-color: transparent; }
+}
+</style>
+
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i></div>
@@ -258,7 +271,7 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
       var holder=entry.target;
       if(entry.isIntersecting){mountWistia(holder);var p=holder.querySelector('wistia-player');if(p&&holder.dataset.autoplay==='1'&&typeof p.play==='function'){var q=p.play();if(q&&q.catch)q.catch(function(){})}}
       else{var p=holder.querySelector('wistia-player');if(p&&typeof p.pause==='function')p.pause();}
-    })},{root:null,rootMargin:'450px 0px',threshold:0.01});
+    })},{root:null,rootMargin:'160px 0px',threshold:0.01});
   }
   var blobs2={};
   function srcUrl(src){
@@ -412,28 +425,7 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
   render();
   initReel();
 
-  /* Sliding preview continues gently; page itself uses native touch and wheel scrolling. */
-  var fr=document.querySelector('.frame'),lanes=[document.getElementById('track'),document.getElementById('track2'),document.getElementById('track3')];
-  var lp=[0,0,0];
-  var calm2=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var HL=[0,0,0],lastPx=[null,null,null],dpr=window.devicePixelRatio||1;
-  function measure(){lanes.forEach(function(t,i){HL[i]=t.scrollHeight/2})}
-  function apply(){lanes.forEach(function(t,i){var H=HL[i]||(HL[i]=t.scrollHeight/2);if(H>0){lp[i]=((lp[i]%H)+H)%H;var px=-Math.round(lp[i]*dpr)/dpr;if(px!==lastPx[i]){lastPx[i]=px;t.style.transform='translate3d(0,'+px.toFixed(2)+'px,0)'}}})}
-  measure();window.addEventListener('resize',measure);window.addEventListener('load',measure);
-  function spd(){var c=lanes[0].firstElementChild;return c?(c.offsetHeight+16)/7:0}
-  var lastT=0,frameVisible=false,frameRaf=0;
-  function loop(t){
-    if(!frameVisible||document.hidden){frameRaf=0;lastT=0;return}
-    var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;
-    var v=0;lp.forEach(function(_,i){lp[i]+=v*dt})
-    apply();frameRaf=requestAnimationFrame(loop);
-  }
-  function startFrameLoop(){if(frameVisible&&!document.hidden&&!frameRaf){lastT=0;frameRaf=requestAnimationFrame(loop)}}
-  if('IntersectionObserver' in window){
-    var frameIO=new IntersectionObserver(function(entries){frameVisible=entries.some(function(e){return e.isIntersecting});if(frameVisible)startFrameLoop();else if(frameRaf){cancelAnimationFrame(frameRaf);frameRaf=0;lastT=0}},{threshold:0.01});
-    frameIO.observe(fr);
-  }else{frameVisible=true;startFrameLoop()}
-  document.addEventListener('visibilitychange',function(){if(document.hidden&&frameRaf){cancelAnimationFrame(frameRaf);frameRaf=0;lastT=0}else startFrameLoop()});
+  /* Preview content uses native scrolling; no continuous animation loop is needed. */
 
   /* tool icons: small pop-up animation on tap */
   Array.prototype.forEach.call(document.querySelectorAll('.ti'),function(b){
@@ -490,273 +482,76 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
 }
 </style>
 \n
-<script id="preview-wistia-audio-gesture">
-/* A real tap on a muted autoplay preview enables audio and starts playback. */
-(function () {
-  document.addEventListener('click', function (event) {
-    var player = event.target && event.target.closest
-      ? event.target.closest('#ads wistia-player')
-      : null;
-    if (!player) return;
-    try {
-      player.removeAttribute('muted');
-      player.muted = false;
-      player.volume = 1;
-      var result = player.play();
-      if (result && typeof result.catch === 'function') result.catch(function () {});
-    } catch (_) {}
-  }, true);
+<style id="final-video-interactions">
+/* Keep the Preview panel's original dimensions; only its contents scroll. */
+#ads .frame{height:clamp(380px,60vw,680px)!important;min-height:0!important;max-height:none!important;overflow:hidden!important;touch-action:pan-y!important}
+#ads .view{position:absolute!important;inset:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0 14px!important;pointer-events:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;scrollbar-width:thin;scrollbar-color:rgba(242,217,78,.6) transparent}
+#ads .view::-webkit-scrollbar{width:5px}#ads .view::-webkit-scrollbar-thumb{background:rgba(242,217,78,.6);border-radius:8px}
+#ads .lanes2{align-items:flex-start!important;height:auto!important;justify-content:center!important}
+#ads .track{transform:none!important;will-change:auto!important;pointer-events:auto!important}
+#ads .clip{pointer-events:auto!important;cursor:zoom-in!important;touch-action:pan-y!important}
+#ads .clip .wistia-lazy,#ads .clip wistia-player,#ads .clip video{pointer-events:none!important}
+#videos .tile .box{cursor:zoom-in!important;touch-action:pan-y!important}
+#videos .tile .box .wistia-lazy,#videos .tile .box wistia-player,#videos .tile .box video{pointer-events:none!important}
+#videos,#videos .work,#videos .wview,#videos .work-category{height:auto!important;max-height:none!important;overflow:visible!important}
+#videos .horizontal-work .tile .box,#videos .horizontal-work .tile .box.wide{aspect-ratio:16/9!important}
+@media(max-width:599px){#videos .work .grid,#videos .wview .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 8px!important}#videos .tile{min-width:0!important}#videos .tile .box{width:100%!important;aspect-ratio:9/16!important}#videos .horizontal-work .tile .box,#videos .horizontal-work .tile .box.wide{aspect-ratio:16/9!important}}
+.video-lightbox{position:fixed;inset:0;z-index:2147483646;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.video-lightbox .lightbox-player{position:absolute;inset:0;width:100%;height:100%;display:block;--wistia-player-width:100%;--wistia-player-height:100%}
+.video-lightbox video{width:100%;height:100%;object-fit:contain}
+.video-lightbox .lightbox-back,.video-lightbox .lightbox-sound{position:absolute;top:max(14px,env(safe-area-inset-top));z-index:2147483647;min-height:46px;padding:0 14px;border:1px solid rgba(242,217,78,.85);border-radius:999px;background:rgba(20,20,20,.9);color:#fff;font:600 14px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.video-lightbox .lightbox-back{left:max(14px,env(safe-area-inset-left))}.video-lightbox .lightbox-sound{right:max(14px,env(safe-area-inset-right))}
+</style>
+<script id="final-video-interactions-script">
+(function(){
+  var overlay=null,active=null,activeId=null,soundOn=false;
+  function pauseOthers(){
+    document.querySelectorAll('video').forEach(function(v){try{v.muted=true;if(v!==active)v.pause()}catch(_){}});
+    document.querySelectorAll('wistia-player').forEach(function(p){try{if(p!==active){p.muted=true;p.setAttribute('muted','');if(typeof p.mute==='function')p.mute();if(typeof p.pause==='function')p.pause()}}catch(_){}});
+    try{if(window._wq)window._wq.push(function(W){W.api.all().forEach(function(p){try{p.mute();p.pause()}catch(_){}})})}catch(_){}
+  }
+  function setSound(on,button){
+    soundOn=on;button.textContent=on?'Sound On':'Sound Off';button.setAttribute('aria-pressed',String(on));
+    if(!active)return;
+    try{
+      active.removeAttribute('muted');active.removeAttribute('silent-autoplay');active.muted=!on;active.volume=on?1:0;
+      if(on){if(typeof active.unmute==='function')active.unmute();if(active.tagName==='WISTIA-PLAYER'&&typeof active.play==='function'){var r=active.play();if(r&&r.catch)r.catch(function(){})}}
+      else{active.setAttribute('muted','');if(typeof active.mute==='function')active.mute()}
+    }catch(_){}
+    if(activeId){try{if(window._wq)window._wq.push(function(W){W.api.all().forEach(function(p){try{if(on){p.unmute();p.volume(1);p.play()}else p.mute()}catch(_){}})})}catch(_){}}
+  }
+  function openVideo(source){
+    if(overlay)return;
+    var holder=source.querySelector('.wistia-lazy'),embedded=source.matches('wistia-player')?source:source.querySelector('wistia-player');
+    var id=(holder&&holder.dataset.wistiaId)||(embedded&&embedded.getAttribute('media-id'));
+    var native=source.matches('video')?source:source.querySelector('video');
+    if(!id&&native&&native.closest('.video-lightbox'))return;
+    if(!id&&!native)return;
+    pauseOthers();
+    overlay=document.createElement('div');overlay.className='video-lightbox';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+    var back=document.createElement('button');back.type='button';back.className='lightbox-back';back.textContent='← Back';back.setAttribute('aria-label','Back');
+    var sound=document.createElement('button');sound.type='button';sound.className='lightbox-sound';sound.textContent='Sound Off';sound.setAttribute('aria-pressed','false');
+    overlay.appendChild(back);overlay.appendChild(sound);
+    if(id){
+      active=document.createElement('wistia-player');active.className='lightbox-player';active.setAttribute('media-id',id);active.setAttribute('aspect',source.closest('.horizontal-work')?'1.7777777778':(source.querySelector('[aspect]')?.getAttribute('aspect')||'0.5625'));active.setAttribute('controls','');active.setAttribute('playsinline','');active.setAttribute('autoplay','');active.setAttribute('muted','');active.muted=true;activeId=id;
+      overlay.appendChild(active);var mod=document.createElement('script');mod.type='module';mod.async=true;mod.src='https://fast.wistia.com/embed/'+id+'.js';document.head.appendChild(mod);
+      active.addEventListener('api-ready',function(){try{if(soundOn){active.removeAttribute('muted');active.muted=false;if(active.unmute)active.unmute()}if(active.play){var r=active.play();if(r&&r.catch)r.catch(function(){})}}catch(_){} });
+    }else{
+      active=document.createElement('video');active.className='lightbox-player';active.src=native.currentSrc||native.src;active.controls=true;active.playsInline=true;active.autoplay=true;active.loop=false;active.muted=true;active.volume=0;overlay.appendChild(active);var pr=active.play();if(pr&&pr.catch)pr.catch(function(){});activeId=null;
+    }
+    function close(){if(!overlay)return;document.removeEventListener('keydown',onKey);try{if(active&&active.pause)active.pause();if(active&&active.mute)active.mute()}catch(_){}overlay.remove();overlay=null;active=null;activeId=null;soundOn=false;}
+    function onKey(e){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();close()}}
+    back.addEventListener('click',close);sound.addEventListener('click',function(){setSound(!soundOn,sound)});overlay.addEventListener('click',function(e){if(e.target===overlay)close()});document.addEventListener('keydown',onKey);document.body.appendChild(overlay);
+    if(active&&active.play){var r=active.play();if(r&&r.catch)r.catch(function(){})}
+  }
+  document.addEventListener('click',function(e){
+    if(overlay)return;
+    if(e.target.closest('button,a'))return;
+    var clip=e.target.closest('#ads .clip');if(clip){openVideo(clip);return;}
+    var box=e.target.closest('#videos .tile .box');if(box){openVideo(box);}
+  },true);
+  document.addEventListener('play',function(e){if(e.target&&e.target.tagName==='VIDEO'&&overlay&&e.target!==active){e.target.muted=true;e.target.pause()}},true);
 })();
 </script>
-
-
-<style id="site-audio-toggle-style">
-#site-audio-toggle {
-  position: fixed;
-  top: max(14px, env(safe-area-inset-top));
-  right: max(14px, env(safe-area-inset-right));
-  z-index: 2147483647;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 1px solid rgba(255,255,255,.28);
-  border-radius: 999px;
-  background: rgba(18,18,18,.88);
-  color: #fff;
-  font: 600 13px/1.1 system-ui, sans-serif;
-  letter-spacing: .02em;
-  box-shadow: 0 6px 24px rgba(0,0,0,.25);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-#site-audio-toggle:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-}
-#site-audio-toggle svg { width: 18px; height: 18px; flex: 0 0 18px; }
-</style>
-
-<button id="site-audio-toggle" type="button" aria-pressed="false" aria-label="Unmute video audio">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M11 5 6 9H3v6h3l5 4V5Z"></path>
-    <path d="m16 9 5 6m0-6-5 6"></path>
-  </svg>
-  <span>Sound Off</span>
-</button>
-
-<script id="site-audio-toggle-script">
-(function () {
-  var button = document.getElementById('site-audio-toggle');
-  if (!button) return;
-
-  var enabled = false;
-  var iconOn = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>';
-  var iconOff = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="m16 9 5 6m0-6-5 6"></path></svg>';
-
-  function setButtonState(on) {
-    enabled = on;
-    button.setAttribute('aria-pressed', String(on));
-    button.setAttribute('aria-label', on ? 'Mute video audio' : 'Unmute video audio');
-    button.innerHTML = (on ? iconOn : iconOff) + '<span>' + (on ? 'Sound On' : 'Sound Off') + '</span>';
-  }
-
-  function applyWistiaSound(player) {
-    if (!player || !enabled) return;
-    try {
-      player.removeAttribute('muted');
-      player.removeAttribute('silent-autoplay');
-      player.muted = false;
-      player.volume = 1;
-      if (typeof player.unmute === 'function') player.unmute();
-      if (typeof player.play === 'function') {
-        var result = player.play();
-        if (result && typeof result.catch === 'function') result.catch(function () {});
-      }
-    } catch (_) {}
-  }
-
-  function applySound() {
-    document.querySelectorAll('video').forEach(function (video) {
-      video.muted = !enabled;
-      video.defaultMuted = !enabled;
-      video.volume = enabled ? 1 : 0;
-      if (enabled && video.paused) {
-        var result = video.play();
-        if (result && typeof result.catch === 'function') result.catch(function () {});
-      }
-    });
-
-    document.querySelectorAll('wistia-player').forEach(function (player) {
-      if (enabled) {
-        applyWistiaSound(player);
-      } else {
-        try {
-          player.muted = true;
-          player.setAttribute('muted', '');
-          if (typeof player.mute === 'function') player.mute();
-        } catch (_) {}
-      }
-    });
-
-    /* Support legacy Wistia embeds too, if any are present. */
-    try {
-      if (window._wq) {
-        window._wq.push(function (W) {
-          W.api.all().forEach(function (player) {
-            try {
-              if (enabled) {
-                player.unmute();
-                player.volume(1);
-                player.play();
-              } else {
-                player.mute();
-              }
-            } catch (_) {}
-          });
-        });
-      }
-    } catch (_) {}
-  }
-
-  /* Wistia's player initializes asynchronously; reapply sound when its API is ready. */
-  document.addEventListener('api-ready', function (event) {
-    if (enabled && event.target && event.target.matches &&
-        event.target.matches('wistia-player')) {
-      applyWistiaSound(event.target);
-    }
-  }, true);
-
-  button.addEventListener('click', function () {
-    setButtonState(!enabled);
-    applySound();
-  });
-
-  document.addEventListener('play', function (event) {
-    if (event.target && event.target.tagName === 'VIDEO') {
-      event.target.muted = !enabled;
-      event.target.volume = enabled ? 1 : 0;
-    }
-  }, true);
-
-  setButtonState(false);
-})();
-</script>
-
-<style id="preview-touch-scroll-fix">
-/* Keep the Preview reel decorative so touch gestures scroll the page, not the embedded players. */
-html, body {
-  height: auto !important;
-  min-height: 100% !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  overscroll-behavior-y: auto !important;
-}
-body { touch-action: pan-y pinch-zoom !important; }
-#ads { overflow: visible !important; }
-#ads .frame {
-  position: relative !important;
-  overflow: hidden !important;
-  touch-action: pan-y pinch-zoom !important;
-}
-#ads .view {
-  pointer-events: none !important;
-  touch-action: pan-y pinch-zoom !important;
-}
-#ads .track,
-#ads .clip,
-#ads .clip *,
-#ads .clip wistia-player,
-#ads .clip .wistia-lazy {
-  pointer-events: none !important;
-  touch-action: pan-y pinch-zoom !important;
-}
-#videos, #videos .work, #videos .wview, #videos .work-category {
-  height: auto !important;
-  max-height: none !important;
-  overflow: visible !important;
-}
-#videos .work .grid { transform: none !important; }
-@media (max-width: 599px) {
-  #videos .work .grid,
-  #videos .wview .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 14px 8px !important;
-  }
-  #videos .tile { min-width: 0 !important; }
-  #videos .tile .box {
-    width: 100% !important;
-    aspect-ratio: 9 / 16 !important;
-  }
-  #videos .horizontal-work .tile .box,
-  #videos .horizontal-work .tile .box.wide {
-    aspect-ratio: 16 / 9 !important;
-  }
-}
-.horizontal-work .tile .box,
-.horizontal-work .tile .box.wide {
-  aspect-ratio: 16 / 9 !important;
-}
-section h2, section .preview-label, section .work-category h3 {
-  color: #fff !important;
-}
-</style>
-
 </body>
 </html>
-
-<style id="preview-panel-interaction-fix">
-/* Preview itself is the scroll area: swiping over its videos scrolls the reel, not the page. */
-#ads .frame{height:clamp(380px,60vw,680px)!important;overflow:hidden!important;touch-action:pan-y!important;cursor:default}
-#ads .view{position:absolute!important;inset:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0 14px!important;pointer-events:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}
-#ads .view::-webkit-scrollbar{width:5px} #ads .view::-webkit-scrollbar-thumb{background:rgba(242,217,78,.6);border-radius:8px}
-#ads .lanes2{align-items:flex-start!important;height:auto!important}
-#ads .track{transform:none!important;will-change:auto!important;pointer-events:auto!important}
-#ads .clip,#ads .clip * ,#ads .clip wistia-player,#ads .clip .wistia-lazy{pointer-events:auto!important;touch-action:pan-y!important}
-#ads .frame::before,#ads .frame::after{z-index:0!important;pointer-events:none!important}
-#site-audio-toggle{display:none!important}
-.preview-fullscreen{position:fixed;inset:0;z-index:2147483646;background:#000;display:flex;align-items:center;justify-content:center}
-.preview-fullscreen .preview-fs-player{position:absolute;inset:0;width:100%;height:100%;display:block;--wistia-player-width:100%;--wistia-player-height:100%}
-.preview-fullscreen video{width:100%;height:100%;object-fit:contain}
-.preview-fs-back,.preview-fs-sound{position:absolute;top:max(14px,env(safe-area-inset-top));z-index:2147483647;min-width:46px;height:46px;padding:0 14px;border:1px solid rgba(242,217,78,.85);border-radius:999px;background:rgba(20,20,20,.88);color:#fff;font:600 14px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.preview-fs-back{left:max(14px,env(safe-area-inset-left))}.preview-fs-sound{right:max(14px,env(safe-area-inset-right))}
-@media(max-width:599px){#ads .frame{height:clamp(360px,70vh,620px)!important}#ads .lanes2{gap:10px!important}#ads .lanes2 .track{width:calc(33.333% - 7px)!important}}
-</style>
-<script id="preview-fullscreen-and-scroll-fix">
-(function(){
-  var ads=document.getElementById('ads'); if(!ads)return;
-  var frame=ads.querySelector('.frame'),view=ads.querySelector('.view'),toggle=document.getElementById('site-audio-toggle');
-  /* Disable the old auto-translation loop so native vertical scrolling inside Preview works. */
-  if(view){view.style.overflowY='auto';view.style.pointerEvents='auto';}
-  ads.querySelectorAll('.track').forEach(function(t){t.style.transform='none';});
-  var overlay=null,activePlayer=null,soundOn=false;
-  function openPreview(clip){
-    if(overlay)return;
-    var holder=clip.querySelector('.wistia-lazy'),nativeVideo=clip.querySelector('video');
-    var mediaId=holder&&holder.dataset.wistiaId;
-    if(!mediaId&&!nativeVideo)return;
-    overlay=document.createElement('div');overlay.className='preview-fullscreen';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
-    var back=document.createElement('button');back.className='preview-fs-back';back.type='button';back.textContent='← Back';back.setAttribute('aria-label','Back to preview');
-    var sound=document.createElement('button');sound.className='preview-fs-sound';sound.type='button';sound.textContent='Sound Off';sound.setAttribute('aria-pressed','false');
-    overlay.appendChild(back);overlay.appendChild(sound);
-    if(mediaId){
-      var p=document.createElement('wistia-player');p.className='preview-fs-player';p.setAttribute('media-id',mediaId);p.setAttribute('aspect','0.5625');p.setAttribute('controls','');p.setAttribute('playsinline','');p.setAttribute('autoplay','');p.removeAttribute('muted');
-      overlay.appendChild(p);var mod=document.createElement('script');mod.type='module';mod.async=true;mod.src='https://fast.wistia.com/embed/'+mediaId+'.js';document.head.appendChild(mod);activePlayer=p;
-    }else{
-      var v=document.createElement('video');v.src=nativeVideo.currentSrc||nativeVideo.src;v.controls=true;v.playsInline=true;v.autoplay=true;v.loop=false;v.muted=true;v.className='preview-fs-player';overlay.appendChild(v);activePlayer=v;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
-    }
-    function setSound(on){soundOn=on;sound.textContent=on?'Sound On':'Sound Off';sound.setAttribute('aria-pressed',String(on));try{if(activePlayer){activePlayer.muted=!on;activePlayer.volume=on?1:0;activePlayer.removeAttribute('muted');if(on&&activePlayer.unmute)activePlayer.unmute();if(!on&&activePlayer.mute)activePlayer.mute();if(activePlayer.play){var r=activePlayer.play();if(r&&r.catch)r.catch(function(){});}}}catch(e){}}
-    sound.addEventListener('click',function(){setSound(!soundOn)});
-    function close(){if(!overlay)return;document.removeEventListener('keydown',key);try{if(activePlayer&&activePlayer.pause)activePlayer.pause()}catch(e){}overlay.remove();overlay=null;activePlayer=null;soundOn=false;}
-    function key(e){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();close()}}
-    back.addEventListener('click',close);overlay.addEventListener('click',function(e){if(e.target===overlay)close()});document.addEventListener('keydown',key);document.body.appendChild(overlay);
-    if(activePlayer&&activePlayer.play){var r=activePlayer.play();if(r&&r.catch)r.catch(function(){});}
-  }
-  ads.addEventListener('click',function(e){var clip=e.target.closest&&e.target.closest('.clip');if(!clip||!ads.contains(clip))return;if(e.target.closest('button,a'))return;openPreview(clip);});
-})();
-</script>
