@@ -425,7 +425,7 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
   function loop(t){
     if(!frameVisible||document.hidden){frameRaf=0;lastT=0;return}
     var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;
-    var v=(calm2||holdScroll?0:spd());lp.forEach(function(_,i){lp[i]+=v*dt})
+    var v=0;lp.forEach(function(_,i){lp[i]+=v*dt})
     apply();frameRaf=requestAnimationFrame(loop);
   }
   function startFrameLoop(){if(frameVisible&&!document.hidden&&!frameRaf){lastT=0;frameRaf=requestAnimationFrame(loop)}}
@@ -709,3 +709,54 @@ section h2, section .preview-label, section .work-category h3 {
 
 </body>
 </html>
+
+<style id="preview-panel-interaction-fix">
+/* Preview itself is the scroll area: swiping over its videos scrolls the reel, not the page. */
+#ads .frame{height:clamp(380px,60vw,680px)!important;overflow:hidden!important;touch-action:pan-y!important;cursor:default}
+#ads .view{position:absolute!important;inset:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0 14px!important;pointer-events:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important}
+#ads .view::-webkit-scrollbar{width:5px} #ads .view::-webkit-scrollbar-thumb{background:rgba(242,217,78,.6);border-radius:8px}
+#ads .lanes2{align-items:flex-start!important;height:auto!important}
+#ads .track{transform:none!important;will-change:auto!important;pointer-events:auto!important}
+#ads .clip,#ads .clip * ,#ads .clip wistia-player,#ads .clip .wistia-lazy{pointer-events:auto!important;touch-action:pan-y!important}
+#ads .frame::before,#ads .frame::after{z-index:0!important;pointer-events:none!important}
+#site-audio-toggle{display:none!important}
+.preview-fullscreen{position:fixed;inset:0;z-index:2147483646;background:#000;display:flex;align-items:center;justify-content:center}
+.preview-fullscreen .preview-fs-player{position:absolute;inset:0;width:100%;height:100%;display:block;--wistia-player-width:100%;--wistia-player-height:100%}
+.preview-fullscreen video{width:100%;height:100%;object-fit:contain}
+.preview-fs-back,.preview-fs-sound{position:absolute;top:max(14px,env(safe-area-inset-top));z-index:2147483647;min-width:46px;height:46px;padding:0 14px;border:1px solid rgba(242,217,78,.85);border-radius:999px;background:rgba(20,20,20,.88);color:#fff;font:600 14px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.preview-fs-back{left:max(14px,env(safe-area-inset-left))}.preview-fs-sound{right:max(14px,env(safe-area-inset-right))}
+@media(max-width:599px){#ads .frame{height:clamp(360px,70vh,620px)!important}#ads .lanes2{gap:10px!important}#ads .lanes2 .track{width:calc(33.333% - 7px)!important}}
+</style>
+<script id="preview-fullscreen-and-scroll-fix">
+(function(){
+  var ads=document.getElementById('ads'); if(!ads)return;
+  var frame=ads.querySelector('.frame'),view=ads.querySelector('.view'),toggle=document.getElementById('site-audio-toggle');
+  /* Disable the old auto-translation loop so native vertical scrolling inside Preview works. */
+  if(view){view.style.overflowY='auto';view.style.pointerEvents='auto';}
+  ads.querySelectorAll('.track').forEach(function(t){t.style.transform='none';});
+  var overlay=null,activePlayer=null,soundOn=false;
+  function openPreview(clip){
+    if(overlay)return;
+    var holder=clip.querySelector('.wistia-lazy'),nativeVideo=clip.querySelector('video');
+    var mediaId=holder&&holder.dataset.wistiaId;
+    if(!mediaId&&!nativeVideo)return;
+    overlay=document.createElement('div');overlay.className='preview-fullscreen';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+    var back=document.createElement('button');back.className='preview-fs-back';back.type='button';back.textContent='← Back';back.setAttribute('aria-label','Back to preview');
+    var sound=document.createElement('button');sound.className='preview-fs-sound';sound.type='button';sound.textContent='Sound Off';sound.setAttribute('aria-pressed','false');
+    overlay.appendChild(back);overlay.appendChild(sound);
+    if(mediaId){
+      var p=document.createElement('wistia-player');p.className='preview-fs-player';p.setAttribute('media-id',mediaId);p.setAttribute('aspect','0.5625');p.setAttribute('controls','');p.setAttribute('playsinline','');p.setAttribute('autoplay','');p.removeAttribute('muted');
+      overlay.appendChild(p);var mod=document.createElement('script');mod.type='module';mod.async=true;mod.src='https://fast.wistia.com/embed/'+mediaId+'.js';document.head.appendChild(mod);activePlayer=p;
+    }else{
+      var v=document.createElement('video');v.src=nativeVideo.currentSrc||nativeVideo.src;v.controls=true;v.playsInline=true;v.autoplay=true;v.loop=false;v.muted=true;v.className='preview-fs-player';overlay.appendChild(v);activePlayer=v;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+    }
+    function setSound(on){soundOn=on;sound.textContent=on?'Sound On':'Sound Off';sound.setAttribute('aria-pressed',String(on));try{if(activePlayer){activePlayer.muted=!on;activePlayer.volume=on?1:0;activePlayer.removeAttribute('muted');if(on&&activePlayer.unmute)activePlayer.unmute();if(!on&&activePlayer.mute)activePlayer.mute();if(activePlayer.play){var r=activePlayer.play();if(r&&r.catch)r.catch(function(){});}}}catch(e){}}
+    sound.addEventListener('click',function(){setSound(!soundOn)});
+    function close(){if(!overlay)return;document.removeEventListener('keydown',key);try{if(activePlayer&&activePlayer.pause)activePlayer.pause()}catch(e){}overlay.remove();overlay=null;activePlayer=null;soundOn=false;}
+    function key(e){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();close()}}
+    back.addEventListener('click',close);overlay.addEventListener('click',function(e){if(e.target===overlay)close()});document.addEventListener('keydown',key);document.body.appendChild(overlay);
+    if(activePlayer&&activePlayer.play){var r=activePlayer.play();if(r&&r.catch)r.catch(function(){});}
+  }
+  ads.addEventListener('click',function(e){var clip=e.target.closest&&e.target.closest('.clip');if(!clip||!ads.contains(clip))return;if(e.target.closest('button,a'))return;openPreview(clip);});
+})();
+</script>
