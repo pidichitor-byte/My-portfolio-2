@@ -10,7 +10,8 @@
 <style>
 :root{--bg:#1B1D20;--g:#F2D94E;--line:rgba(242,217,78,.8);--soft:rgba(242,217,78,.18);--ink:#F2F4F3;--mute:#B3B8BD}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth;overflow-y:auto;overscroll-behavior-y:auto}
+body{overflow-x:hidden;overflow-y:auto;touch-action:pan-y}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -35,7 +36,7 @@ h1{font-weight:900;text-transform:uppercase;font-size:clamp(3rem,9.5vw,6.2rem);l
 .frame::after{bottom:0;background:linear-gradient(rgba(27,29,32,0),var(--bg))}
 .track{will-change:transform}
 .lanes2{display:flex;gap:16px;justify-content:center}
-.frame{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.frame{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
 .clip video{pointer-events:none}
 .pg{display:none!important}
 .tl{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:22px 10px!important;justify-items:center!important;align-items:start!important;margin-top:24px}
@@ -109,14 +110,14 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
 .menu[hidden]{display:none}
 .menu button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;color:var(--ink);font:400 1rem "Inter",sans-serif;padding:12px 14px;cursor:pointer}
 .menu button:hover,.menu button[aria-current="true"]{background:var(--soft);color:var(--g)}
-.work{--wh:clamp(420px,70vh,560px);display:flex;gap:18px;align-items:flex-start}
-.wview{position:relative;flex:1;min-width:0;height:var(--wh);overflow:hidden;background:var(--bg)}
-.wview::before,.wview::after{content:"";position:absolute;left:0;right:0;height:6%;z-index:3;pointer-events:none}
-.wview::before{top:0;background:linear-gradient(var(--bg),rgba(27,29,32,0))}
-.wview::after{bottom:0;background:linear-gradient(rgba(27,29,32,0),var(--bg))}
-.work .slider{position:relative;right:auto;top:auto;bottom:auto;flex:none;height:calc(var(--wh) - 36px);margin:18px 0}
-.work .grid{grid-template-columns:repeat(2,minmax(0,1fr));will-change:transform}
-@media (max-width:820px){.work .grid{grid-template-columns:1fr}}
+.work{display:block;width:100%}
+.wview{position:relative;width:100%;height:auto;min-width:0;overflow:visible;background:transparent}
+.work .grid{grid-template-columns:repeat(3,minmax(0,1fr));will-change:auto;transform:none!important}
+.work-category{margin:34px 0 46px}
+.work-category h3{font-size:clamp(1.45rem,3vw,2rem);margin:0 0 18px;color:var(--g);text-transform:uppercase}
+.preview-label{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 18px;color:var(--g)}
+@media (max-width:820px){.work .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.work .grid{grid-template-columns:1fr}}
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:32px;padding-bottom:72px}.frame{height:420px}}
 @media (prefers-reduced-motion:reduce){.ti.pop .ic,.ti.pop .ic::after{animation:none}.bg i{transition:none}.rph::before{animation:none}.track{animation:none}}
 </style>
@@ -194,22 +195,12 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
 <div class="reel" id="reel" aria-label="Showreel"><div class="rph"><span>Your reel plays here</span></div><button class="snd" id="snd" type="button" aria-label="Mute or unmute"></button></div>
 </header>
 
-<section id="ads"><div class="frame" aria-label="Ads showreel"><div class="view"><div class="lanes2"><div class="track" id="track"></div><div class="track" id="track2"></div><div class="track" id="track3"></div></div></div></div></section>
+<section id="ads"><h2 class="preview-label">Preview</h2><div class="frame" aria-label="Ads showreel"><div class="view"><div class="lanes2"><div class="track" id="track"></div><div class="track" id="track2"></div><div class="track" id="track3"></div></div></div></div></section>
 
 <section id="videos">
 <h2>My work</h2>
 <p class="sub">A selection of videos I have edited.</p>
-<div class="category-strip" id="categoryStrip" aria-label="Work categories">
-<button type="button" class="category-chip active" data-c="all" data-l="All work" aria-current="true">All work</button>
-<button type="button" class="category-chip" data-c="motion" data-l="Motion graphics">Motion graphics</button>
-<button type="button" class="category-chip" data-c="estate" data-l="Real estate reels">Real estate reels</button>
-<button type="button" class="category-chip" data-c="ai" data-l="AI videos">AI videos</button>
-<button type="button" class="category-chip" data-c="social" data-l="Social media">Social media</button>
-<button type="button" class="category-chip" data-c="gaming" data-l="Gaming edits">Gaming edits</button>
-<button type="button" class="category-chip" data-c="events" data-l="Events edit">Events edit</button>
-<button type="button" class="category-chip" data-c="funny" data-l="Funny reels">Funny reels</button>
-</div>
-<div class="work"><div class="wview" id="wview"><div class="grid" id="grid"></div></div><div class="slider" id="slider"><div class="rail"></div><button class="tool" type="button" aria-label="Cut tool"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></button><button class="tool" type="button" aria-label="Eraser tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button><button class="tool" type="button" aria-label="Masking tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg></button><button class="tool" type="button" aria-label="Type tool"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg></button><button class="tool" type="button" aria-label="Hand tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button><div class="knob" id="knob"></div></div></div>
+<div class="work"><div class="wview" id="wview"><div class="grid" id="grid"></div></div></div>
 </section>
 
 <section id="about">
@@ -279,16 +270,8 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
     v.addEventListener('error',function(){if(!v._fb&&v.src!==src){v._fb=1;v.src=src}});
     if(ctl){v.controls=true;v.preload='metadata';v.onloadedmetadata=function(){if(v.videoHeight>v.videoWidth&&v.parentNode)v.parentNode.style.aspectRatio=v.videoWidth+'/'+v.videoHeight}}else{v.muted=true;v.loop=true;v.preload='metadata';v.autoplay=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}return v}
 
-  var sl=document.getElementById('slider'),kn=document.getElementById('knob');
-  var wg=document.getElementById('grid'),wv=document.getElementById('wview');
-  var tools=sl.querySelectorAll('.tool'),H=0,pos=0,drag=false;
-  var activeV=null,wantSound=null,chose=false,reelSync=null,holdScroll=false,curCat='all';
-  function place(){wg.style.transform='translateY('+(-pos)+'px)';kn.style.top=(H?pos/H*100:0)+'%'}
-  function layout(){
-    H=Math.max(0,wg.offsetHeight-wv.clientHeight);
-    Array.prototype.forEach.call(tools,function(t,i){t.style.top=(i*25)+'%'});
-    if(pos>H)pos=H;place();
-  }
+  var wg=document.getElementById('grid');
+  var activeV=null,wantSound=null,chose=false,reelSync=null,holdScroll=false;
   var vclock=0;
   function vt(v){var d=v.duration;if(!d||!isFinite(d))return 0;if(!vclock)vclock=performance.now();return ((performance.now()-vclock)/1000)%d}
   function syncIcons(){
@@ -367,18 +350,46 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
     renderWork();
   }
   function renderWork(){
-    var grid=document.getElementById('grid');grid.innerHTML='';
-    state.work.filter(function(w){return (w.wistiaId||w.src)&&(curCat==='all'||w.cat===curCat)}).forEach(function(w){
-      var t=el('div','tile'),b=el('div','box'+(w.ratio==='16:9'?' wide':''));
-      if(w.wistiaId){b.className+=' has';b.appendChild(wistiaPlayer(w.wistiaId,false,w.aspect))}
-      else if(w.src){b.className+=' has';var pv=vid(w.src,true);if(w.poster)pv.poster=w.poster;b.appendChild(pv)}
-      t.appendChild(b);t.appendChild(el('h3','',w.title||''));t.appendChild(el('p','',w.desc||''));grid.appendChild(t);
+    var root=document.getElementById('grid');
+    var host=root.parentNode;
+    root.remove();
+    host.innerHTML='';
+    var groups=[
+      ['motion','Motion graphics'],['estate','Real estate'],['ai','AI videos'],
+      ['social','Social media'],['gaming','Gaming edits'],['events','Events'],['funny','Funny reels']
+    ];
+    var horizontalItems=state.work.filter(function(w){return (w.wistiaId||w.src)&&(w.ratio==='16:9'||(parseFloat(w.aspect)>1));});
+    groups.forEach(function(group){
+      var items=state.work.filter(function(w){return (w.wistiaId||w.src)&&w.cat===group[0]&&!(w.ratio==='16:9'||parseFloat(w.aspect)>1)});
+      if(!items.length)return;
+      var section=el('div','work-category');
+      section.appendChild(el('h3','',group[1]));
+      var grid=el('div','grid');
+      items.forEach(function(w){
+        var t=el('div','tile'),b=el('div','box');
+        if(w.wistiaId){b.className+=' has';b.appendChild(wistiaPlayer(w.wistiaId,false,w.aspect))}
+        else if(w.src){b.className+=' has';var pv=vid(w.src,true);if(w.poster)pv.poster=w.poster;b.appendChild(pv)}
+        t.appendChild(b);t.appendChild(el('h3','',w.title||''));t.appendChild(el('p','',w.desc||''));grid.appendChild(t);
+      });
+      section.appendChild(grid);host.appendChild(section);
     });
+    if(horizontalItems.length){
+      var wideSection=el('div','work-category horizontal-work');
+      wideSection.appendChild(el('h3','','Horizontal videos'));
+      horizontalItems.forEach(function(w){
+        var t=el('div','tile'),b=el('div','box wide');
+        if(w.wistiaId){b.className+=' has';b.appendChild(wistiaPlayer(w.wistiaId,false,w.aspect||'1.7777777778'))}
+        else if(w.src){b.className+=' has';var pv=vid(w.src,true);if(w.poster)pv.poster=w.poster;b.appendChild(pv)}
+        t.appendChild(b);t.appendChild(el('h3','',w.title||''));t.appendChild(el('p','',w.desc||''));wideSection.appendChild(t);
+      });
+      host.appendChild(wideSection);
+    }
   }
   var SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
   var MUT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
   function initReel(){
     var reel=document.getElementById('reel'),snd=document.getElementById('snd'),v=null;
+    if(!state.reel||!state.reel.src){if(reel)reel.remove();return;}
     function icon(){snd.innerHTML=(!v||!v.muted)?SPK:MUT;snd.setAttribute('aria-label',(!v||!v.muted)?'Mute':'Unmute')}
     reelSync=icon;
     if(state.reel&&state.reel.src){
@@ -396,31 +407,20 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
   render();
   initReel();
 
-  /* sliding frame: auto-scroll, finger drag, tap restarts a video */
+  /* Sliding preview continues gently; page itself uses native touch and wheel scrolling. */
   var fr=document.querySelector('.frame'),lanes=[document.getElementById('track'),document.getElementById('track2'),document.getElementById('track3')];
-  var lp=[0,0,0],vel=0,dr=false,ly=0,lt=0,sy0=0,sx0=0,t0=0,mvd=0;
+  var lp=[0,0,0];
   var calm2=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var HL=[0,0,0],lastPx=[null,null,null],dpr=window.devicePixelRatio||1;
   function measure(){lanes.forEach(function(t,i){HL[i]=t.scrollHeight/2})}
   function apply(){lanes.forEach(function(t,i){var H=HL[i]||(HL[i]=t.scrollHeight/2);if(H>0){lp[i]=((lp[i]%H)+H)%H;var px=-Math.round(lp[i]*dpr)/dpr;if(px!==lastPx[i]){lastPx[i]=px;t.style.transform='translate3d(0,'+px.toFixed(2)+'px,0)'}}})}
   measure();window.addEventListener('resize',measure);window.addEventListener('load',measure);
   function spd(){var c=lanes[0].firstElementChild;return c?(c.offsetHeight+16)/7:0}
-  fr.addEventListener('pointerdown',function(e){dr=true;try{fr.setPointerCapture(e.pointerId)}catch(_){}ly=e.clientY;lt=performance.now();t0=lt;sy0=e.clientY;sx0=e.clientX;mvd=0;vel=0;fr.style.cursor='grabbing'});
-  fr.addEventListener('pointermove',function(e){if(!dr)return;var now=performance.now(),dy=ly-e.clientY,dt=Math.max(.001,(now-lt)/1000);lp.forEach(function(_,i){lp[i]+=dy});vel=.6*vel+.4*(dy/dt);ly=e.clientY;lt=now;mvd=Math.max(mvd,Math.abs(e.clientY-sy0),Math.abs(e.clientX-sx0));apply()});
-  function up(e){
-    if(!dr)return;dr=false;fr.style.cursor='';
-    if(e.type==='pointerup'&&mvd<10&&performance.now()-t0<800){
-      var hit=document.elementFromPoint(e.clientX,e.clientY),cl=hit&&hit.closest&&hit.closest('.clip'),v=cl&&cl.querySelector('video');
-      if(v){chose=true;if(hit.closest('.mb'))toggleMute(v);else openFs(v)}
-      vel=0;
-    }
-  }
-  fr.addEventListener('pointerup',up);fr.addEventListener('pointercancel',up);
   var lastT=0,frameVisible=false,frameRaf=0;
   function loop(t){
     if(!frameVisible||document.hidden){frameRaf=0;lastT=0;return}
     var dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;
-    if(!dr){var v=(calm2||holdScroll?0:spd())+vel;lp.forEach(function(_,i){lp[i]+=v*dt});vel*=Math.pow(.04,dt);if(Math.abs(vel)<1)vel=0}
+    var v=(calm2||holdScroll?0:spd());lp.forEach(function(_,i){lp[i]+=v*dt})
     apply();frameRaf=requestAnimationFrame(loop);
   }
   function startFrameLoop(){if(frameVisible&&!document.hidden&&!frameRaf){lastT=0;frameRaf=requestAnimationFrame(loop)}}
@@ -438,20 +438,6 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
     });
   });
 
-  /* Visible horizontal category navigation; swipe or scroll sideways for more. */
-  var categoryStrip=document.getElementById('categoryStrip');
-  categoryStrip.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('.category-chip');if(!b)return;
-    curCat=b.dataset.c;
-    Array.prototype.forEach.call(categoryStrip.querySelectorAll('.category-chip'),function(x){
-      var on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-current',on?'true':'false');
-    });
-    renderWork();pos=0;layout();
-  });
-  categoryStrip.addEventListener('wheel',function(e){
-    if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){categoryStrip.scrollLeft+=e.deltaY;e.preventDefault()}
-  },{passive:false});
-
   /* sound: only one video unmuted at a time; the first video is unmuted by default */
   (function(){
     if(!activeV){var f0=document.querySelector('.clip video');if(f0){setActive(f0);tryPlay(f0)}}
@@ -465,17 +451,6 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
     }
     evs.forEach(function(n){window.addEventListener(n,g,{passive:true})});
   })();
-  window.addEventListener('resize',layout);
-  function setY(y){var b=sl.getBoundingClientRect(),p=(y-b.top)/b.height;p=Math.max(0,Math.min(1,p));pos=p*H;place()}
-  sl.addEventListener('pointerdown',function(e){drag=true;try{sl.setPointerCapture(e.pointerId)}catch(_){}sl.style.cursor='grabbing';var tl=e.target.closest&&e.target.closest('.tool');if(tl){pos=Array.prototype.indexOf.call(tools,tl)/(tools.length-1)*H;place()}else setY(e.clientY);e.preventDefault()});
-  sl.addEventListener('contextmenu',function(e){e.preventDefault()});
-  sl.addEventListener('pointermove',function(e){if(drag)setY(e.clientY)});
-  function endDrag(){drag=false;sl.style.cursor=''}
-  sl.addEventListener('pointerup',endDrag);sl.addEventListener('pointercancel',endDrag);
-  Array.prototype.forEach.call(tools,function(t,i){t.addEventListener('click',function(){pos=i/(tools.length-1)*H;place()})});
-  wv.addEventListener('wheel',function(e){if((e.deltaY>0&&pos<H)||(e.deltaY<0&&pos>0)){pos=Math.max(0,Math.min(H,pos+e.deltaY));place();e.preventDefault()}},{passive:false});
-  if(window.ResizeObserver)new ResizeObserver(layout).observe(wg);
-  layout();
 
   /* moving background gradients */
   var blobs=document.querySelectorAll('.bg i');
@@ -487,59 +462,6 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
 </script>
 
 
-<script>
-/* in My work: starting one video pauses the others */
-document.addEventListener('play',function(e){
-  var t=e.target;
-  if(!t||t.tagName!=='VIDEO'||!t.closest('#grid'))return;
-  document.querySelectorAll('#grid video').forEach(function(v){if(v!==t&&!v.paused)v.pause()});
-  try{
-    if(t.requestFullscreen)t.requestFullscreen().catch(function(){});
-    else if(t.webkitEnterFullscreen)t.webkitEnterFullscreen();
-  }catch(_){}
-},true);
-</script>
-<script>
-/* section videos: tap opens the video filling the whole phone screen, like a player */
-(function(){
-  var css=document.createElement('style');
-  css.textContent='#secfs{position:fixed;inset:0;z-index:999;background:#000;display:flex;align-items:center;justify-content:center}'
-    +'#secfs video{width:100%;height:100%;object-fit:contain;background:#000}'
-    +'#secfs button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.6);color:#fff;font-size:20px;line-height:1;cursor:pointer}';
-  document.head.appendChild(css);
-  function close(){
-    var o=document.getElementById('secfs');if(!o)return;
-    var v=o.querySelector('video');if(v)v.pause();
-    o.remove();document.documentElement.style.overflow='';
-  }
-  document.addEventListener('click',function(e){
-    var src=e.target&&e.target.closest&&e.target.closest('#grid video');
-    if(!src)return;
-    e.preventDefault();e.stopPropagation();
-    document.querySelectorAll('#grid video').forEach(function(x){if(!x.paused)x.pause()});
-    close();
-    var o=document.createElement('div');o.id='secfs';
-    var v=document.createElement('video');
-    v.src=src.currentSrc||src.src;v.controls=true;v.playsInline=true;v.autoplay=true;v.muted=false;
-    var x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Close');x.textContent='\u2715';
-    x.onclick=close;
-    o.appendChild(v);o.appendChild(x);document.body.appendChild(o);
-    document.documentElement.style.overflow='hidden';
-    var q=v.play();if(q&&q.catch)q.catch(function(){v.muted=true;var q2=v.play();if(q2&&q2.catch)q2.catch(function(){})});
-  },true);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-})();
-</script>
-<style>
-#grid video{object-fit:cover!important;width:100%!important;height:100%!important;transform:scale(1);transition:transform .45s ease}
-#grid video.zm{transform:scale(1.12)}
-</style>
-<script>
-/* section videos zoom to fill their frame while playing, and settle back when paused */
-document.addEventListener('play',function(e){var v=e.target;if(v&&v.tagName==='VIDEO'&&v.closest('#grid'))v.classList.add('zm')},true);
-document.addEventListener('pause',function(e){var v=e.target;if(v&&v.tagName==='VIDEO'&&v.closest('#grid'))v.classList.remove('zm')},true);
-document.addEventListener('ended',function(e){var v=e.target;if(v&&v.tagName==='VIDEO')v.classList.remove('zm')},true);
-</script>
 <script>
 /* section videos: when one starts playing, it opens full screen on the phone (same player as a tap) */
 document.addEventListener('play',function(e){
@@ -610,6 +532,9 @@ document.addEventListener('play',function(e){
     player.setAttribute('controls', '');
     player.setAttribute('playsinline', '');
     player.setAttribute('preload', 'auto');
+    /* The tap/click is the user's gesture: request audible playback, not muted autoplay. */
+    player.muted = false;
+    player.volume = 1;
 
     var close = document.createElement('button');
     close.type = 'button';
@@ -628,6 +553,14 @@ document.addEventListener('play',function(e){
 
     loadModule(mediaId);
 
+    /* Try immediately while the original tap/click is still the active user gesture. */
+    try {
+      player.muted = false;
+      player.volume = 1;
+      var immediatePlay = player.play();
+      if (immediatePlay && immediatePlay.catch) immediatePlay.catch(function () {});
+    } catch (_) {}
+
     /* CSS fullscreen works everywhere; native fullscreen is used where supported. */
     var request = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
     if (request) {
@@ -643,6 +576,8 @@ document.addEventListener('play',function(e){
       if (!activeOverlay || activeOverlay !== overlay) return;
       if (typeof player.play === 'function') {
         try {
+          player.muted = false;
+          player.volume = 1;
           var result = player.play();
           if (result && result.catch) result.catch(function () {});
         } catch (_) {}
@@ -694,4 +629,35 @@ document.addEventListener('play',function(e){
 })();
 </script>
 
-</body></html>
+
+<style id="horizontal-video-layout">
+/* Landscape portfolio videos are grouped below the vertical work and shown large without cropping. */
+.horizontal-work{margin-top:44px}
+.horizontal-work>h3{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 22px;color:var(--g)}
+.horizontal-work .tile{width:100%;max-width:1000px;margin:0 auto 30px}
+.horizontal-work .tile .box,
+.horizontal-work .tile .box.wide{width:100%;aspect-ratio:16/9;height:auto;min-height:0;overflow:hidden;background:#08090a}
+.horizontal-work .tile .box video,
+.horizontal-work .tile .box wistia-player,
+.horizontal-work .tile .box .wistia-lazy{display:block;width:100%;height:100%;object-fit:contain}
+.horizontal-work .tile .box video{position:absolute;inset:0;object-fit:contain!important}
+.horizontal-work .tile .box .wistia-lazy{position:absolute;inset:0}
+.horizontal-work .tile .box wistia-player{width:100%!important;height:100%!important;--wistia-player-width:100%;--wistia-player-height:100%}
+@media(min-width:821px){
+  .horizontal-work .tile{max-width:1040px}
+  .horizontal-work .tile .box{aspect-ratio:16/9}
+}
+@media(max-width:599px){
+  .horizontal-work .tile{margin-bottom:24px}
+  .horizontal-work .tile .box{aspect-ratio:16/9}
+}
+</style>
+\n</body></html>
+<style id="natural-scroll-final">
+html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important}
+.hero{grid-template-columns:1fr!important}
+.frame{touch-action:pan-y!important;user-select:none;-webkit-user-select:none}
+.slider{display:none!important}
+.work,.wview{height:auto!important;max-height:none!important;overflow:visible!important}
+.work .grid{transform:none!important}
+</style>
