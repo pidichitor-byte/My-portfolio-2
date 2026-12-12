@@ -72,7 +72,10 @@ h1{font-weight:900;text-transform:uppercase;font-size:clamp(3rem,9.5vw,6.2rem);l
 .tool{position:absolute;left:50%;margin-left:-18px;width:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--g);display:flex;align-items:center;justify-content:center;cursor:pointer;transform:translateY(-50%)}
 .tool svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .knob{position:absolute;left:50%;width:30px;height:12px;margin-left:-15px;border-radius:6px;background:var(--g);transform:translateY(-50%);box-shadow:0 0 0 4px var(--bg);pointer-events:none}
-section{padding:0 0 96px}
+section{padding:clamp(28px,4vw,54px) clamp(18px,3vw,42px) clamp(44px,6vw,76px);margin:0 0 clamp(30px,5vw,64px);border:1px solid rgba(255,255,255,.09);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));box-shadow:0 18px 50px rgba(0,0,0,.12)}
+section h2,section .preview-label,section .work-category h3{color:#FFFFFF!important}
+#videos .sub{margin-bottom:34px}
+#about,#tools{background:linear-gradient(145deg,rgba(242,217,78,.045),rgba(255,255,255,.012));border-color:rgba(242,217,78,.16)}
 h2{font-weight:900;text-transform:uppercase;font-size:clamp(2.2rem,6vw,3.4rem);line-height:.95;margin-bottom:8px}
 .sub{color:var(--mute);margin:0 0 28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:30px 22px}
@@ -117,7 +120,7 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
 .work-category h3{font-size:clamp(1.45rem,3vw,2rem);margin:0 0 18px;color:var(--g);text-transform:uppercase}
 .preview-label{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 18px;color:var(--g)}
 @media (max-width:820px){.work .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.work .grid{grid-template-columns:1fr}}
+@media (max-width:560px){.work .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 8px!important}.work .tile h3{font-size:.68rem!important;line-height:1.25!important;overflow-wrap:anywhere}.work .tile p{font-size:.6rem!important;line-height:1.25!important}.work .tile .box{border-radius:4px}}
 @media (max-width:820px){.hero{grid-template-columns:1fr;gap:32px;padding-bottom:72px}.frame{height:420px}}
 @media (prefers-reduced-motion:reduce){.ti.pop .ic,.ti.pop .ic::after{animation:none}.bg i{transition:none}.rph::before{animation:none}.track{animation:none}}
 </style>
@@ -150,7 +153,9 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
   .work .wview .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 @media (max-width:599px){
-  .work .wview .grid{grid-template-columns:1fr!important}
+  .work .wview .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 8px!important}
+  .work .tile h3{font-size:.68rem!important;line-height:1.25!important;overflow-wrap:anywhere}
+  .work .tile p{font-size:.6rem!important;line-height:1.25!important}
 }
 </style>
 
@@ -462,15 +467,18 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
 </script>
 
 
-<script>
-/* section videos: when one starts playing, it opens full screen on the phone (same player as a tap) */
+<script id="native-video-audio-fix">
+/* Never interrupt a user's Play action. Keep local video audio enabled and controls available. */
 document.addEventListener('play',function(e){
   var v=e.target;
-  if(!v||v.tagName!=='VIDEO'||!v.closest('#grid')||v.dataset.opening)return;
-  v.dataset.opening='1';
-  v.pause();
-  v.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
-  setTimeout(function(){delete v.dataset.opening},600);
+  if(!v||v.tagName!=='VIDEO')return;
+  v.muted=false;
+  v.volume=1;
+},true);
+document.addEventListener('click',function(e){
+  var target=e.target&&e.target.closest?e.target.closest('#grid video, .reel video'):null;
+  if(!target)return;
+  target.muted=false;target.volume=1;
 },true);
 </script>
 
@@ -661,3 +669,53 @@ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!impo
 .work,.wview{height:auto!important;max-height:none!important;overflow:visible!important}
 .work .grid{transform:none!important}
 </style>
+
+<style id="requested-final-fixes">
+/* Final responsive overrides */
+section{padding:clamp(26px,4vw,52px) clamp(14px,3vw,40px) clamp(40px,5vw,70px)!important;margin-bottom:clamp(30px,5vw,62px)!important;border-radius:16px!important}
+section h2,section .preview-label,section .work-category h3{color:#fff!important}
+@media(max-width:599px){
+  #videos .work .grid,#videos .wview .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 8px!important}
+  #videos .tile{min-width:0!important}
+  #videos .tile .box{width:100%!important;aspect-ratio:9/16!important}
+  #videos .tile h3{font-size:.68rem!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+  #videos .tile p{font-size:.6rem!important;line-height:1.25!important}
+  #videos .sub{font-size:.88rem;margin-bottom:22px}
+  #ads .frame{height:420px;touch-action:pan-y!important}
+}
+.frame{touch-action:pan-y!important;cursor:grab}
+.frame.is-dragging{cursor:grabbing}
+</style>
+<script id="touch-swipe-fix">
+(function(){
+  var frame=document.querySelector('.frame');
+  var lanes=[document.getElementById('track'),document.getElementById('track2'),document.getElementById('track3')];
+  if(!frame||!lanes.length)return;
+  var startX=0,startY=0,lastX=0,lastY=0,dragging=false,axis='';
+  frame.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    startX=lastX=e.clientX;startY=lastY=e.clientY;dragging=true;axis='';frame.classList.add('is-dragging');
+  });
+  frame.addEventListener('pointermove',function(e){
+    if(!dragging)return;
+    var dx=e.clientX-lastX,dy=e.clientY-lastY;
+    if(!axis){var totalX=Math.abs(e.clientX-startX),totalY=Math.abs(e.clientY-startY);if(Math.max(totalX,totalY)>8)axis=totalX>totalY?'x':'y';}
+    if(axis==='y'){
+      /* Let native page scrolling win for vertical gestures. */
+      dragging=false;frame.classList.remove('is-dragging');return;
+    }
+    if(axis==='x'&&Math.abs(e.clientX-startX)>8){
+      /* Horizontal finger/mouse swipes scrub the moving frames directly. */
+      var shift=(dx||0)*1.25;
+      lanes.forEach(function(t){var current=Number(t.dataset.swipeOffset||0)+shift;t.dataset.swipeOffset=String(current);t.style.translate='0 '+current+'px';});
+      lastX=e.clientX;lastY=e.clientY;
+    }
+  },{passive:true});
+  function finish(e){
+    if(!dragging)return;dragging=false;frame.classList.remove('is-dragging');
+    var dx=(e.clientX||lastX)-startX;
+    if(Math.abs(dx)>45){lanes.forEach(function(t){t.dataset.swipeOffset='0';t.style.translate='';});}
+  }
+  frame.addEventListener('pointerup',finish);frame.addEventListener('pointercancel',finish);frame.addEventListener('lostpointercapture',finish);
+})();
+</script>
