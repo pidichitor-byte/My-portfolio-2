@@ -556,87 +556,48 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
 
 <script id="preview-auto-scroll">
 (function(){
-  var view=document.querySelector('#ads .view');
-  if(!view) return;
-
-  var direction=1, pausedUntil=0, lastTime=0, raf=0;
-  var speed=24; // pixels per second
-
-  function pauseForInteraction(){
-    pausedUntil=performance.now()+2600;
+  var panel=document.querySelector('#ads .view');
+  if(!panel)return;
+  var speed=22; // pixels per second
+  var direction=1;
+  var last=0;
+  var resumeTimer=null;
+  var userPaused=false;
+  var visible=true;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function pauseForUser(){
+    userPaused=true;
+    if(resumeTimer)clearTimeout(resumeTimer);
+    resumeTimer=setTimeout(function(){userPaused=false;last=0;},3000);
   }
-
-  ['pointerdown','touchstart','wheel','keydown'].forEach(function(type){
-    view.addEventListener(type,pauseForInteraction,{passive:true});
+  ['wheel','touchstart','pointerdown','keydown'].forEach(function(type){
+    panel.addEventListener(type,pauseForUser,{passive:true});
   });
-  view.addEventListener('scroll',function(){
-    // Manual scrollbar dragging and touch scrolling remain fully enabled.
-    pauseForInteraction();
+  panel.addEventListener('scroll',function(){
+    if(!userPaused){userPaused=true;if(resumeTimer)clearTimeout(resumeTimer);resumeTimer=setTimeout(function(){userPaused=false;last=0;},3000);}
   },{passive:true});
-
-  function animate(now){
-    if(!lastTime) lastTime=now;
-    var dt=Math.min((now-lastTime)/1000,0.05);
-    lastTime=now;
-
-    if(now>=pausedUntil){
-      var max=view.scrollHeight-view.clientHeight;
-      if(max>1){
-        view.scrollTop+=direction*speed*dt;
-        if(view.scrollTop>=max-1){view.scrollTop=max;direction=-1;}
-        else if(view.scrollTop<=1){view.scrollTop=0;direction=1;}
+  if('IntersectionObserver' in window){
+    var observer=new IntersectionObserver(function(entries){visible=entries[0].isIntersecting;last=0;},{threshold:0.05});
+    observer.observe(panel);
+  }
+  function tick(now){
+    if(!reduce&&visible&&!userPaused){
+      if(last){
+        var delta=Math.min((now-last)/1000,0.05);
+        var max=panel.scrollHeight-panel.clientHeight;
+        if(max>1){
+          panel.scrollTop+=direction*speed*delta;
+          if(panel.scrollTop>=max-1){panel.scrollTop=max;direction=-1;}
+          else if(panel.scrollTop<=1){panel.scrollTop=0;direction=1;}
+        }
       }
-    }
-    raf=requestAnimationFrame(animate);
+      last=now;
+    }else{last=0;}
+    requestAnimationFrame(tick);
   }
-
-  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    raf=requestAnimationFrame(animate);
-  }
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden){cancelAnimationFrame(raf);lastTime=0;}
-    else if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      lastTime=0;raf=requestAnimationFrame(animate);
-    }
-  });
+  requestAnimationFrame(tick);
 })();
 </script>
-
-
-<style id="offscreen-render-optimization">
-/*
-  Skip painting/layout work for content far outside the viewport.
-  The browser keeps each item's space reserved, so the page does not
-  collapse or show blank gaps while scrolling.
-*/
-#ads .clip,
-#videos .tile {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 380px;
-}
-
-/* Landscape work cards are shorter than portrait cards. */
-#videos .horizontal-work .tile {
-  contain-intrinsic-size: auto 600px;
-}
-
-/* Light lower-page sections can also be skipped while off-screen. */
-#about,
-#tools {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 520px;
-}
-
-/* Keep rendering optimization from changing the visual appearance. */
-@media (prefers-reduced-motion: reduce) {
-  #ads .clip,
-  #videos .tile,
-  #about,
-  #tools {
-    content-visibility: visible;
-  }
-}
-</style>
 
 </body>
 </html>
