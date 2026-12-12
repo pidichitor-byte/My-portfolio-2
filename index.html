@@ -467,177 +467,6 @@ footer{padding:0 0 40px;color:var(--mute);font-size:.9rem}
 </script>
 
 
-<script id="native-video-audio-fix">
-/* Never interrupt a user's Play action. Keep local video audio enabled and controls available. */
-document.addEventListener('play',function(e){
-  var v=e.target;
-  if(!v||v.tagName!=='VIDEO')return;
-  v.muted=false;
-  v.volume=1;
-},true);
-document.addEventListener('click',function(e){
-  var target=e.target&&e.target.closest?e.target.closest('#grid video, .reel video'):null;
-  if(!target)return;
-  target.muted=false;target.volume=1;
-},true);
-</script>
-
-<script id="wistia-fullscreen-player-fix">
-/* Open the original Wistia media in a responsive full-screen Wistia player. */
-(function () {
-  if (window.__wistiaFullscreenFixInstalled) return;
-  window.__wistiaFullscreenFixInstalled = true;
-
-  var activeOverlay = null;
-  var moduleLoads = {};
-
-  function loadModule(mediaId) {
-    if (moduleLoads[mediaId]) return;
-    var script = document.createElement('script');
-    script.type = 'module';
-    script.async = true;
-    script.src = 'https://fast.wistia.com/embed/' + encodeURIComponent(mediaId) + '.js';
-    document.head.appendChild(script);
-    moduleLoads[mediaId] = script;
-  }
-
-  function closePlayer() {
-    if (!activeOverlay) return;
-    var overlay = activeOverlay;
-    activeOverlay = null;
-    var player = overlay.querySelector('wistia-player');
-    if (player && typeof player.pause === 'function') {
-      try { player.pause(); } catch (_) {}
-    }
-    overlay.remove();
-    document.documentElement.style.overflow = '';
-    document.body.style.overflow = '';
-    document.removeEventListener('keydown', onKeyDown);
-    if (document.fullscreenElement && document.exitFullscreen) {
-      try {
-        var result = document.exitFullscreen();
-        if (result && result.catch) result.catch(function () {});
-      } catch (_) {}
-    }
-  }
-
-  function onKeyDown(event) {
-    if (event.key === 'Escape') closePlayer();
-  }
-
-  function openPlayer(mediaId, aspect) {
-    if (!mediaId) return;
-    closePlayer();
-
-    var overlay = document.createElement('div');
-    overlay.id = 'wistia-fullscreen-overlay';
-    overlay.setAttribute('role', 'dialog');
-    overlay.setAttribute('aria-label', 'Video player');
-
-    var player = document.createElement('wistia-player');
-    player.setAttribute('media-id', mediaId);
-    player.setAttribute('aspect', aspect || '0.5625');
-    player.setAttribute('controls', '');
-    player.setAttribute('playsinline', '');
-    player.setAttribute('preload', 'auto');
-    /* The tap/click is the user's gesture: request audible playback, not muted autoplay. */
-    player.muted = false;
-    player.volume = 1;
-
-    var close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'wistia-fullscreen-close';
-    close.setAttribute('aria-label', 'Close video');
-    close.textContent = '\u2715';
-    close.addEventListener('click', closePlayer);
-
-    overlay.appendChild(player);
-    overlay.appendChild(close);
-    document.body.appendChild(overlay);
-    activeOverlay = overlay;
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', onKeyDown);
-
-    loadModule(mediaId);
-
-    /* Try immediately while the original tap/click is still the active user gesture. */
-    try {
-      player.muted = false;
-      player.volume = 1;
-      var immediatePlay = player.play();
-      if (immediatePlay && immediatePlay.catch) immediatePlay.catch(function () {});
-    } catch (_) {}
-
-    /* CSS fullscreen works everywhere; native fullscreen is used where supported. */
-    var request = overlay.requestFullscreen || overlay.webkitRequestFullscreen;
-    if (request) {
-      try {
-        var result = request.call(overlay);
-        if (result && result.catch) result.catch(function () {});
-      } catch (_) {}
-    }
-
-    /* Start playback after the Wistia custom element has been upgraded. */
-    var attempts = 0;
-    (function start() {
-      if (!activeOverlay || activeOverlay !== overlay) return;
-      if (typeof player.play === 'function') {
-        try {
-          player.muted = false;
-          player.volume = 1;
-          var result = player.play();
-          if (result && result.catch) result.catch(function () {});
-        } catch (_) {}
-      } else if (attempts++ < 40) {
-        window.setTimeout(start, 150);
-      }
-    })();
-  }
-
-  var style = document.createElement('style');
-  style.textContent =
-    '#wistia-fullscreen-overlay{position:fixed!important;inset:0!important;z-index:2147483000!important;'
-    + 'width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;'
-    + 'margin:0!important;padding:0!important;background:#000!important;display:flex!important;'
-    + 'align-items:center!important;justify-content:center!important;overflow:hidden!important;}'
-    + '#wistia-fullscreen-overlay wistia-player{display:block!important;width:100%!important;height:100%!important;'
-    + 'max-width:100%!important;max-height:100%!important;--wistia-player-width:100vw;--wistia-player-height:100vh;}'
-    + '#wistia-fullscreen-overlay .wistia-fullscreen-close{position:absolute!important;'
-    + 'top:calc(12px + env(safe-area-inset-top,0px))!important;right:12px!important;z-index:2147483001!important;'
-    + 'width:44px!important;height:44px!important;border:1px solid rgba(242,217,78,.8)!important;'
-    + 'border-radius:50%!important;background:rgba(0,0,0,.72)!important;color:#F2D94E!important;'
-    + 'font-size:21px!important;line-height:1!important;cursor:pointer!important;}'
-    + '@media(orientation:landscape){#wistia-fullscreen-overlay wistia-player{width:100vw!important;height:100vh!important;}}';
-  document.head.appendChild(style);
-
-  document.addEventListener('click', function (event) {
-    var target = event.target;
-    if (!target || !target.closest) return;
-    var source = target.closest('.tile .box .wistia-lazy, .tile .box wistia-player, .clip .wistia-lazy, .clip wistia-player');
-    if (!source) return;
-
-    var original = source.matches('wistia-player') ? source : source.querySelector('wistia-player');
-    var holder = source.closest('.wistia-lazy') || source;
-    var mediaId = (original && original.getAttribute('media-id')) || holder.dataset.wistiaId;
-    if (!mediaId) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-    var aspect = (original && original.getAttribute('aspect')) || holder.dataset.aspect || '0.5625';
-    openPlayer(mediaId, aspect);
-  }, true);
-
-  document.addEventListener('fullscreenchange', function () {
-    if (!document.fullscreenElement && activeOverlay) {
-      /* Keep the CSS full-screen player open if the browser exits native fullscreen. */
-    }
-  });
-})();
-</script>
-
-
 <style id="horizontal-video-layout">
 /* Landscape portfolio videos are grouped below the vertical work and shown large without cropping. */
 .horizontal-work{margin-top:44px}
@@ -660,62 +489,223 @@ document.addEventListener('click',function(e){
   .horizontal-work .tile .box{aspect-ratio:16/9}
 }
 </style>
-\n</body></html>
-<style id="natural-scroll-final">
-html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important}
-.hero{grid-template-columns:1fr!important}
-.frame{touch-action:pan-y!important;user-select:none;-webkit-user-select:none}
-.slider{display:none!important}
-.work,.wview{height:auto!important;max-height:none!important;overflow:visible!important}
-.work .grid{transform:none!important}
-</style>
-
-<style id="requested-final-fixes">
-/* Final responsive overrides */
-section{padding:clamp(26px,4vw,52px) clamp(14px,3vw,40px) clamp(40px,5vw,70px)!important;margin-bottom:clamp(30px,5vw,62px)!important;border-radius:16px!important}
-section h2,section .preview-label,section .work-category h3{color:#fff!important}
-@media(max-width:599px){
-  #videos .work .grid,#videos .wview .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 8px!important}
-  #videos .tile{min-width:0!important}
-  #videos .tile .box{width:100%!important;aspect-ratio:9/16!important}
-  #videos .tile h3{font-size:.68rem!important;line-height:1.25!important;overflow-wrap:anywhere!important}
-  #videos .tile p{font-size:.6rem!important;line-height:1.25!important}
-  #videos .sub{font-size:.88rem;margin-bottom:22px}
-  #ads .frame{height:420px;touch-action:pan-y!important}
-}
-.frame{touch-action:pan-y!important;cursor:grab}
-.frame.is-dragging{cursor:grabbing}
-</style>
-<script id="touch-swipe-fix">
-(function(){
-  var frame=document.querySelector('.frame');
-  var lanes=[document.getElementById('track'),document.getElementById('track2'),document.getElementById('track3')];
-  if(!frame||!lanes.length)return;
-  var startX=0,startY=0,lastX=0,lastY=0,dragging=false,axis='';
-  frame.addEventListener('pointerdown',function(e){
-    if(e.pointerType==='mouse'&&e.button!==0)return;
-    startX=lastX=e.clientX;startY=lastY=e.clientY;dragging=true;axis='';frame.classList.add('is-dragging');
-  });
-  frame.addEventListener('pointermove',function(e){
-    if(!dragging)return;
-    var dx=e.clientX-lastX,dy=e.clientY-lastY;
-    if(!axis){var totalX=Math.abs(e.clientX-startX),totalY=Math.abs(e.clientY-startY);if(Math.max(totalX,totalY)>8)axis=totalX>totalY?'x':'y';}
-    if(axis==='y'){
-      /* Let native page scrolling win for vertical gestures. */
-      dragging=false;frame.classList.remove('is-dragging');return;
-    }
-    if(axis==='x'&&Math.abs(e.clientX-startX)>8){
-      /* Horizontal finger/mouse swipes scrub the moving frames directly. */
-      var shift=(dx||0)*1.25;
-      lanes.forEach(function(t){var current=Number(t.dataset.swipeOffset||0)+shift;t.dataset.swipeOffset=String(current);t.style.translate='0 '+current+'px';});
-      lastX=e.clientX;lastY=e.clientY;
-    }
-  },{passive:true});
-  function finish(e){
-    if(!dragging)return;dragging=false;frame.classList.remove('is-dragging');
-    var dx=(e.clientX||lastX)-startX;
-    if(Math.abs(dx)>45){lanes.forEach(function(t){t.dataset.swipeOffset='0';t.style.translate='';});}
-  }
-  frame.addEventListener('pointerup',finish);frame.addEventListener('pointercancel',finish);frame.addEventListener('lostpointercapture',finish);
+\n
+<script id="preview-wistia-audio-gesture">
+/* A real tap on a muted autoplay preview enables audio and starts playback. */
+(function () {
+  document.addEventListener('click', function (event) {
+    var player = event.target && event.target.closest
+      ? event.target.closest('#ads wistia-player')
+      : null;
+    if (!player) return;
+    try {
+      player.removeAttribute('muted');
+      player.muted = false;
+      player.volume = 1;
+      var result = player.play();
+      if (result && typeof result.catch === 'function') result.catch(function () {});
+    } catch (_) {}
+  }, true);
 })();
 </script>
+
+
+<style id="site-audio-toggle-style">
+#site-audio-toggle {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 2147483647;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 999px;
+  background: rgba(18,18,18,.88);
+  color: #fff;
+  font: 600 13px/1.1 system-ui, sans-serif;
+  letter-spacing: .02em;
+  box-shadow: 0 6px 24px rgba(0,0,0,.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#site-audio-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+#site-audio-toggle svg { width: 18px; height: 18px; flex: 0 0 18px; }
+</style>
+
+<button id="site-audio-toggle" type="button" aria-pressed="false" aria-label="Unmute video audio">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M11 5 6 9H3v6h3l5 4V5Z"></path>
+    <path d="m16 9 5 6m0-6-5 6"></path>
+  </svg>
+  <span>Sound Off</span>
+</button>
+
+<script id="site-audio-toggle-script">
+(function () {
+  var button = document.getElementById('site-audio-toggle');
+  if (!button) return;
+
+  var enabled = false;
+  var iconOn = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>';
+  var iconOff = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"></path><path d="m16 9 5 6m0-6-5 6"></path></svg>';
+
+  function setButtonState(on) {
+    enabled = on;
+    button.setAttribute('aria-pressed', String(on));
+    button.setAttribute('aria-label', on ? 'Mute video audio' : 'Unmute video audio');
+    button.innerHTML = (on ? iconOn : iconOff) + '<span>' + (on ? 'Sound On' : 'Sound Off') + '</span>';
+  }
+
+  function applyWistiaSound(player) {
+    if (!player || !enabled) return;
+    try {
+      player.removeAttribute('muted');
+      player.removeAttribute('silent-autoplay');
+      player.muted = false;
+      player.volume = 1;
+      if (typeof player.unmute === 'function') player.unmute();
+      if (typeof player.play === 'function') {
+        var result = player.play();
+        if (result && typeof result.catch === 'function') result.catch(function () {});
+      }
+    } catch (_) {}
+  }
+
+  function applySound() {
+    document.querySelectorAll('video').forEach(function (video) {
+      video.muted = !enabled;
+      video.defaultMuted = !enabled;
+      video.volume = enabled ? 1 : 0;
+      if (enabled && video.paused) {
+        var result = video.play();
+        if (result && typeof result.catch === 'function') result.catch(function () {});
+      }
+    });
+
+    document.querySelectorAll('wistia-player').forEach(function (player) {
+      if (enabled) {
+        applyWistiaSound(player);
+      } else {
+        try {
+          player.muted = true;
+          player.setAttribute('muted', '');
+          if (typeof player.mute === 'function') player.mute();
+        } catch (_) {}
+      }
+    });
+
+    /* Support legacy Wistia embeds too, if any are present. */
+    try {
+      if (window._wq) {
+        window._wq.push(function (W) {
+          W.api.all().forEach(function (player) {
+            try {
+              if (enabled) {
+                player.unmute();
+                player.volume(1);
+                player.play();
+              } else {
+                player.mute();
+              }
+            } catch (_) {}
+          });
+        });
+      }
+    } catch (_) {}
+  }
+
+  /* Wistia's player initializes asynchronously; reapply sound when its API is ready. */
+  document.addEventListener('api-ready', function (event) {
+    if (enabled && event.target && event.target.matches &&
+        event.target.matches('wistia-player')) {
+      applyWistiaSound(event.target);
+    }
+  }, true);
+
+  button.addEventListener('click', function () {
+    setButtonState(!enabled);
+    applySound();
+  });
+
+  document.addEventListener('play', function (event) {
+    if (event.target && event.target.tagName === 'VIDEO') {
+      event.target.muted = !enabled;
+      event.target.volume = enabled ? 1 : 0;
+    }
+  }, true);
+
+  setButtonState(false);
+})();
+</script>
+
+<style id="preview-touch-scroll-fix">
+/* Keep the Preview reel decorative so touch gestures scroll the page, not the embedded players. */
+html, body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
+}
+body { touch-action: pan-y pinch-zoom !important; }
+#ads { overflow: visible !important; }
+#ads .frame {
+  position: relative !important;
+  overflow: hidden !important;
+  touch-action: pan-y pinch-zoom !important;
+}
+#ads .view {
+  pointer-events: none !important;
+  touch-action: pan-y pinch-zoom !important;
+}
+#ads .track,
+#ads .clip,
+#ads .clip *,
+#ads .clip wistia-player,
+#ads .clip .wistia-lazy {
+  pointer-events: none !important;
+  touch-action: pan-y pinch-zoom !important;
+}
+#videos, #videos .work, #videos .wview, #videos .work-category {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+#videos .work .grid { transform: none !important; }
+@media (max-width: 599px) {
+  #videos .work .grid,
+  #videos .wview .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px 8px !important;
+  }
+  #videos .tile { min-width: 0 !important; }
+  #videos .tile .box {
+    width: 100% !important;
+    aspect-ratio: 9 / 16 !important;
+  }
+  #videos .horizontal-work .tile .box,
+  #videos .horizontal-work .tile .box.wide {
+    aspect-ratio: 16 / 9 !important;
+  }
+}
+.horizontal-work .tile .box,
+.horizontal-work .tile .box.wide {
+  aspect-ratio: 16 / 9 !important;
+}
+section h2, section .preview-label, section .work-category h3 {
+  color: #fff !important;
+}
+</style>
+
+</body>
+</html>
